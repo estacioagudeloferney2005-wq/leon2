@@ -123,20 +123,7 @@ function setSetting(key, value) {
   });
 }
 
-
-const LS_GARMENTS_BACKUP = 'leon_store_v5_garments_backup';
-const LS_MOVEMENTS_BACKUP = 'leon_store_v5_movements_backup';
-
-function saveLocalStorageMirror() {
-  try {
-    const slimGarments = garments.map(g => ({ ...g, photo: g.photo ? '[IDB]' : '' }));
-    localStorage.setItem(LS_GARMENTS_BACKUP, JSON.stringify(slimGarments));
-    localStorage.setItem(LS_MOVEMENTS_BACKUP, JSON.stringify(movements));
-  } catch (_) {}
-}
-
 async function persistAll() {
-  saveLocalStorageMirror();
   try {
     await Promise.all([
       saveAllToStore(STORE_GARMENTS, garments),
@@ -849,4 +836,40 @@ btnOnlyAlerts.addEventListener('click', () => {
     console.error('Fallo al iniciar almacenamiento:', err);
   }
   render();
+})();
+
+(() => {
+  const USUARIO_VALIDO = "ferney";
+  const CONTRASENA_VALIDA = "ferney";
+  const CLAVE_SESION = "ls_sesion_iniciada";
+
+  const overlay = document.getElementById("ls-login-overlay");
+  const form = document.getElementById("ls-login-form");
+  const userInput = document.getElementById("ls-login-user");
+  const passInput = document.getElementById("ls-login-pass");
+  const errorMsg = document.getElementById("ls-login-error");
+
+  if (!overlay || !form || !userInput || !passInput || !errorMsg) return;
+
+  if (sessionStorage.getItem(CLAVE_SESION) === "1") {
+    overlay.hidden = true;
+    return;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const usuario = userInput.value.trim();
+    const contrasena = passInput.value;
+
+    if (usuario === USUARIO_VALIDO && contrasena === CONTRASENA_VALIDA) {
+      sessionStorage.setItem(CLAVE_SESION, "1");
+      errorMsg.hidden = true;
+      overlay.hidden = true;
+      return;
+    }
+
+    errorMsg.hidden = false;
+    passInput.value = "";
+    passInput.focus();
+  });
 })();
