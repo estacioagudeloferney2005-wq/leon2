@@ -458,6 +458,7 @@ function render() {
         <td class="align-right">
           <div class="action-group">
             <button type="button" class="mini-btn sell" onclick="openMovementModal('${g.id}', 'SALE')">Venta / Entrada</button>
+            <button type="button" class="mini-btn del" title="Eliminar la última venta registrada de esta prenda y devolver stock" onclick="undoLastSaleForGarment('${g.id}')">Eliminar venta</button>
             <button type="button" class="mini-btn" onclick="openEditGarment('${g.id}')">Editar</button>
             <button type="button" class="mini-btn del" onclick="removeGarment('${g.id}')">Borrar</button>
           </div>
@@ -504,6 +505,7 @@ function render() {
           </div>
           <div class="action-group">
             <button type="button" class="mini-btn sell" onclick="openMovementModal('${g.id}', 'SALE')">Venta / Entrada</button>
+            <button type="button" class="mini-btn del" onclick="undoLastSaleForGarment('${g.id}')">Eliminar venta</button>
             <button type="button" class="mini-btn" onclick="openEditGarment('${g.id}')">Editar</button>
             <button type="button" class="mini-btn del" onclick="removeGarment('${g.id}')">Borrar</button>
           </div>
@@ -728,8 +730,17 @@ window.deleteMovement = async function(movId) {
   movements = movements.filter(item => item.id !== movId);
   await persistAll();
   render();
-  openKardex();
+  if (kardexModal.classList.contains('open')) openKardex();
   toast(esVenta ? `Venta eliminada y stock restaurado (${m.name})` : 'Movimiento eliminado');
+};
+
+window.undoLastSaleForGarment = async function(garmentId) {
+  const lastSale = movements.find(item => item.garmentId === garmentId && item.type === 'SALE');
+  if (!lastSale) {
+    toast('No hay ventas registradas para esta prenda');
+    return;
+  }
+  await window.deleteMovement(lastSale.id);
 };
 
 // Modal Kardex / Historial
